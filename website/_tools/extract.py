@@ -43,7 +43,7 @@ CHOICE_PREF = ['corr', 'reg', 'expan', 'lem', 'sic', 'orig', 'abbr', 'seg']
 # div types that are not normally part of a citation number
 DIV_TYPES_NOT_CITED = {'upaparva', 'upaparvan', 'subparva', 'section-group', 'group'}
 # collections kept in sub-folders of the SARIT repository: (folder, collection name)
-SUBFOLDER_COLLECTIONS = [('OlivelleDharmaCorpus', 'Dharma')]
+SUBFOLDER_COLLECTIONS = [('UTDharmaCorpus', 'Dharma')]
 # order of the collections in the catalogue
 COLL_ORDER = ['SARIT'] + [c for _, c in SUBFOLDER_COLLECTIONS] + ['GRETIL']
 

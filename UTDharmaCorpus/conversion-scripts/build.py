@@ -236,6 +236,7 @@ for w in WORKS:
 {revitems}
 </list>
 </change>
+<change when="2026-12-16" who="Dominik Wujastyk">The folder holding this file in the SARIT-corpus repository was renamed from OlivelleDharmaCorpus to UTDharmaCorpus. The file itself is unchanged.</change>
 </revisionDesc>
 </teiHeader>
 <text xml:id="{base}" xml:lang="sa-Latn">

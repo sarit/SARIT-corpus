@@ -3,7 +3,7 @@
 A Jekyll site that searches three collections of TEI files:
 
 * the SARIT texts, in the root folder of this repository;
-* the Dharmaśāstra collection, in the folder `OlivelleDharmaCorpus/` of this
+* the Dharmaśāstra collection, in the folder `UTDharmaCorpus/` of this
   repository. These are TEI versions of the electronic texts in the
   [Resource Library for Dharmaśāstra Studies](https://sites.utexas.edu/sanskrit/resources/dharmasastra/),
   created by Patrick Olivelle and Donald R. Davis, Jr. at the University of
