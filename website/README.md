@@ -1,9 +1,17 @@
 # SARIT corpus search site
 
-A Jekyll site that searches the SARIT TEI files in the root folder of this
-repository and the GRETIL TEI files in the separate repository
-[wujastyk/GRETIL-corpus](https://github.com/wujastyk/GRETIL-corpus). It is
-published with GitHub Pages at <https://wujastyk.github.io/SARIT-corpus/>.
+A Jekyll site that searches three collections of TEI files:
+
+* the SARIT texts, in the root folder of this repository;
+* the Dharmaśāstra collection, in the folder `OlivelleDharmaCorpus/` of this
+  repository. These are TEI versions of the electronic texts in the
+  [Resource Library for Dharmaśāstra Studies](https://sites.utexas.edu/sanskrit/resources/dharmasastra/),
+  created by Patrick Olivelle and Donald R. Davis, Jr. at the University of
+  Texas at Austin. The site labels this collection "Dharma";
+* the GRETIL texts, in the separate repository
+  [wujastyk/GRETIL-corpus](https://github.com/wujastyk/GRETIL-corpus).
+
+It is published with GitHub Pages at <https://wujastyk.github.io/SARIT-corpus/>.
 
 The build checks out both repositories. It runs on every push to `main` here,
 and also when the GRETIL repository sends a `gretil-updated` signal (its own
@@ -13,7 +21,8 @@ from the Actions tab ("Run workflow").
 
 ## How it works
 
-1. `_tools/extract.py` reads each TEI file and writes
+1. `_tools/extract.py` reads each TEI file (the folders indexed besides the root
+   folder are listed in `SUBFOLDER_COLLECTIONS` at the top of the script) and writes
    * `data/catalogue.json` – title, author, source edition, licence etc. of every text;
    * `data/t/<id>.txt` – the text, one passage (verse, paragraph, note …) per line;
    * `data/m/<id>.json` – the citation data for each passage: division hierarchy,

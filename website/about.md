@@ -57,4 +57,25 @@ files; the TEI versions searched on this site are kept in the
 as part of a major restructuring of the repository from 
 2016 (see [https://doi.org/10.5281/zenodo.17971727](https://doi.org/10.5281/zenodo.17971727)) .
 
+## Dharmaśāstra
+
+The Dharmaśāstra collection (shown as "Dharma" in the search options) comes from
+the [Resource Library for Dharmaśāstra Studies](https://sites.utexas.edu/sanskrit/resources/dharmasastra/),
+created by Patrick Olivelle and Donald R. Davis, Jr. at the University of Texas
+at Austin and published there as open educational resources. It offers
+electronic texts of the Dharmasūtras and Smṛtis, together with many of the
+commentaries and legal digests (*nibandha*); most were transcribed by Patrick
+Olivelle. The library warns that almost none of the
+transcriptions have been proofread, so readings should be checked against a
+printed edition or scan before they are cited.
+
+The library publishes its texts as Google Docs. The TEI versions searched on
+this site were converted from those documents in December 2026: 85 source
+documents were combined into 41 files, one per work, which are kept in the
+[OlivelleDharmaCorpus](https://github.com/wujastyk/SARIT-corpus/tree/main/OlivelleDharmaCorpus)
+folder of the SARIT-corpus repository. The header of each file records the
+source document, the date it was downloaded, its licence statement and the
+changes made in the conversion, including the normalisation of the
+transliteration to IAST.
+
 </div>
