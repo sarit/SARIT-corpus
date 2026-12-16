@@ -65,7 +65,7 @@ as part of a major restructuring of the repository from
 
 The Dharmaśāstra collection (shown as "Dharma" in the search options) comes from
 the [Resource Library for Dharmaśāstra Studies](https://sites.utexas.edu/sanskrit/resources/dharmasastra/),
-created by Patrick Olivelle and Donald R. Davis, Jr. at the University of Texas
+created by Donald R. Davis, Jr. and Patrick Olivelle at the University of Texas
 at Austin and published there as open educational resources. It offers
 electronic texts of the Dharmasūtras and Smṛtis, together with many of the
 commentaries and legal digests (*nibandha*); most were transcribed by Patrick
