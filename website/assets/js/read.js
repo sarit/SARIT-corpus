@@ -37,7 +37,7 @@
     const marks = (m[4] || []).filter(x => x[1] === 'r' || showPages);
     // insert markers into text
     let html = '', pos = 0;
-    const conv = s => script === 'iast' ? T.devaToIAST(s) : script === 'deva' ? (T.hasDeva(s) ? s : T.iastToDeva(s)) : s;
+    const conv = C.converter(text, script);
     const piece = s => C.esc(conv(s)).replace(/\u2028/g, '\n');
     for (const mk of marks) {
       if (mk[0] > pos) { html += piece(text.slice(pos, mk[0])); pos = mk[0]; }
@@ -90,6 +90,8 @@
     if (anchor) { const a2 = document.getElementById(anchor.id); if (a2) window.scrollBy(0, a2.getBoundingClientRect().top - y); }
   });
   $('#r-next').addEventListener('click', () => { to = Math.min(lines.length, to + CHUNK); render(false); });
+  $('#r-script').value = C.getScript();
+  $('#r-script').addEventListener('change', () => C.setScript($('#r-script').value));
   ['#r-script', '#r-pages', '#r-notes'].forEach(s => $(s).addEventListener('change', () => render(false)));
 
   $('#goto').addEventListener('submit', e => {

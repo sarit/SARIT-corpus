@@ -42,7 +42,8 @@
   }
   function stateFromURL() {
     const p = new URLSearchParams(location.search);
-    const st = Object.assign({}, DEFAULTS);
+    // the display script, unless the address names one, is the reader's remembered choice
+    const st = Object.assign({}, DEFAULTS, { script: C.getScript() });
     if (p.has('q')) st.q = p.get('q');
     for (const k of ['mode', 'scheme', 'script', 'max', 'ctx', 'sort', 'coll']) if (p.has(k)) st[k] = p.get(k);
     for (const k of ['nd', 'ns', 'na', 'ww', 'notes']) if (p.has(k)) st[k] = p.get(k) === '1';
@@ -447,7 +448,10 @@
 
   // re-render (without searching again) when the display script changes
   form.elements.sort.addEventListener('change', () => { if (run) { run.st.sort = form.elements.sort.value; history.replaceState(null, '', urlFromState(run.st)); render(); } });
-  form.elements.script.addEventListener('change', () => { if (run) { run.st.script = form.elements.script.value; history.replaceState(null, '', urlFromState(run.st)); render(); } });
+  for (const r of form.elements.script) r.addEventListener('change', () => {
+    C.setScript(form.elements.script.value);
+    if (run) { run.st.script = form.elements.script.value; history.replaceState(null, '', urlFromState(run.st)); render(); }
+  });
 
   form.addEventListener('submit', e => { e.preventDefault(); startSearch(true); });
   $('#stop').addEventListener('click', () => { cancel(); if (run) { run.finished = true; $('#progress').hidden = true; render(); status(summary() + ' <span class="muted">— stopped.</span>'); } });

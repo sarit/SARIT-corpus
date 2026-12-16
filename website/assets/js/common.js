@@ -55,6 +55,43 @@
     return s;
   }
 
+  // ---------------- display script ----------------
+  // The reader's choice of display script ('orig', 'iast' or 'deva') is kept in the
+  // browser, so that the search page and the reading page agree and remember it.
+  const SCRIPTS = ['orig', 'iast', 'deva'], SCRIPT_KEY = 'sarit-display-script';
+  function getScript() {
+    try { const v = localStorage.getItem(SCRIPT_KEY); return SCRIPTS.includes(v) ? v : 'orig'; } catch (e) { return 'orig'; }
+  }
+  function setScript(v) {
+    try { if (SCRIPTS.includes(v)) localStorage.setItem(SCRIPT_KEY, v); } catch (e) { }
+  }
+
+  // A rough test for passages in English (prefaces, editors' notes, headings), which must
+  // not be converted to Devanagari. A word counts as English if it is a common English
+  // word or, being longer than two letters, contains a letter that IAST does not use
+  // (f, q, w, x, z; a lone x often marks a lost syllable).
+  const EN_WORDS = new Set(('the of and in to is by for with this that from as on are was were or at be it not which ' +
+    'have has been his their its but an these those also see there here when where who what into than then other such ' +
+    'only all any may can will should would edition editor edited text texts page pages volume chapter section part ' +
+    'note notes preface introduction contents abbreviations index table according reading readings manuscript ' +
+    'manuscripts printed published university press translation translated commentary verse verses').split(' '));
+  function looksEnglish(text) {
+    if (T.hasDeva(text)) return false;
+    const words = text.toLowerCase().match(/[a-z\u00c0-\u024f\u1e00-\u1eff]+/g) || [];
+    if (!words.length) return false;
+    let en = 0;
+    for (const w of words) if (EN_WORDS.has(w) || (w.length > 2 && /[fqwxz]/.test(w))) en++;
+    return en >= 2 ? en / words.length >= 0.15 : (en === 1 && words.length <= 3);
+  }
+
+  // A function that converts pieces of the passage `text` to the chosen script.
+  // The decision whether the passage is English is made on the whole passage.
+  function converter(text, script) {
+    if (script === 'iast') return s => T.devaToIAST(s);
+    if (script === 'deva' && !looksEnglish(text)) return s => T.hasDeva(s) ? s : T.iastToDeva(s);
+    return s => s;
+  }
+
   // Render text (with optional highlight ranges) in the chosen script.
   function renderText(text, hls, script) {
     hls = hls || [];
@@ -62,11 +99,7 @@
     let p = 0;
     for (const [a, b] of hls) { pieces.push([text.slice(p, a), false]); pieces.push([text.slice(a, b), true]); p = b; }
     pieces.push([text.slice(p), false]);
-    const conv = (s) => {
-      if (script === 'iast') return T.devaToIAST(s);
-      if (script === 'deva') return T.hasDeva(s) ? s : T.iastToDeva(s);
-      return s;
-    };
+    const conv = converter(text, script);
     return pieces.map(([s, m]) => {
       if (!s) return '';
       const h = esc(conv(s)).replace(/\u2028/g, '\n');
@@ -75,7 +108,7 @@
   }
 
   function scriptClass(text, script) {
-    if (script === 'deva') return 'deva';
+    if (script === 'deva') return looksEnglish(text) ? 'latn' : 'deva';
     if (script === 'iast') return 'latn';
     return T.hasDeva(text) ? 'deva' : 'latn';
   }
@@ -99,5 +132,5 @@
     return chars + ' chars';
   }
 
-  G.SaritCommon = { S, catalogue, esc, xmlUrl, readerUrl, citation, renderText, scriptClass, copyText, fmtNum, fmtSize, authorsOf, locLabel };
+  G.SaritCommon = { S, catalogue, esc, xmlUrl, readerUrl, citation, renderText, scriptClass, converter, looksEnglish, getScript, setScript, copyText, fmtNum, fmtSize, authorsOf, locLabel };
 })(self);

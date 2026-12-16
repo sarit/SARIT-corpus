@@ -32,6 +32,15 @@ So `dharmakṣetre`, `धर्मक्षेत्रे` and `DHARMAKṢETRE`
 Under **More options** you can also type in Harvard-Kyoto, Velthuis, SLP1 or
 ITRANS. The row of buttons under the search box inserts IAST letters.
 
+**Show text in** chooses the script in which the texts are displayed: the
+original script of each file, IAST, or Devanagari. The choice applies to the
+search results and to the reader, takes effect at once without a new search,
+and is remembered by your browser. It does not affect what is searched.
+Passages that appear to be in English (prefaces, editors' notes, English
+headings) are left in roman when Devanagari is chosen. This is a rough test on
+each passage: an English note that is mostly quoted Sanskrit may be converted,
+and a Sanskrit passage with several English words may be left in roman.
+
 ## Match modes
 
 * **Phrase** — the words exactly as typed, in that order (as a substring: `jīvit`
@@ -115,7 +124,8 @@ For every hit the site shows as much as the TEI markup provides:
 named in the TEI header and the file's GitHub address. **Download results**
 saves all hits as a tab-separated file that opens in Excel or LibreOffice.
 **context** opens the passage in the reader, where you can page through the
-text, switch script and jump to a reference.
+text, switch script and jump to a reference. The reader opens in the script
+chosen on the search page.
 
 The search address in your browser's location bar records the query and all
 options, so it can be bookmarked or cited.
