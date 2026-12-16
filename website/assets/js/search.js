@@ -361,7 +361,7 @@
       '<a href="' + C.esc(C.xmlUrl(t, h.line)) + '" title="Open the TEI source at this line on GitHub" target="_blank" rel="noopener">XML l.' + h.line + '</a>' +
       '<button type="button" class="linkish copy-cite" title="Copy a full citation">cite</button>' +
       '</span></div>' +
-      '<div class="snip ' + cls + '">' + (h.pre ? '… ' : '') + C.renderText(h.snippet, h.hls, script) + (h.post ? ' …' : '') + '</div>' +
+      '<div class="snip ' + cls + '">' + (h.pre ? '… ' : '') + C.renderText(h.snippet, h.hls, script, h.fmt) + (h.post ? ' …' : '') + '</div>' +
       '</article>';
   }
 

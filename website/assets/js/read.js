@@ -30,20 +30,14 @@
     $('#r-search').href = S.base + '?coll=sel&texts=' + encodeURIComponent(t.id) + '&q=';
   }
 
-  function segHTML(i, script, showPages) {
+  function segHTML(i, script, showPages, showFmt) {
     const m = meta.segs[i];
     const text = lines[i];
     const kind = kinds[i];
     const marks = (m[4] || []).filter(x => x[1] === 'r' || showPages);
-    // insert markers into text
-    let html = '', pos = 0;
-    const conv = C.converter(text, script);
-    const piece = s => C.esc(conv(s)).replace(/\u2028/g, '\n');
-    for (const mk of marks) {
-      if (mk[0] > pos) { html += piece(text.slice(pos, mk[0])); pos = mk[0]; }
-      html += mk[1] === 'r' ? '<span class="mk-ref">' + C.esc(mk[2]) + '</span>' : '<span class="mk-pg">' + C.esc(mk[2]) + '</span>';
-    }
-    html += piece(text.slice(pos));
+    // reference and page marks are inserted into the text at their positions
+    const inserts = marks.map(mk => [mk[0], '<span class="' + (mk[1] === 'r' ? 'mk-ref' : 'mk-pg') + '">' + C.esc(mk[2]) + '</span>']);
+    const html = C.renderText(text, null, script, showFmt ? m[5] : null, inserts);
     const firstRef = m[1] || ((m[4] || []).find(x => x[1] === 'r') || [])[2] || '';
     const cls = 'seg k-' + (kind === '.' ? 't' : kind) + (i === target ? ' target' : '') + ' ' + C.scriptClass(text, script);
     return '<div class="' + cls + '" id="s' + i + '" data-i="' + i + '">' +
@@ -55,7 +49,7 @@
   }
 
   function render(scrollToTarget) {
-    const script = $('#r-script').value, showPages = $('#r-pages').checked, showNotes = $('#r-notes').checked;
+    const script = $('#r-script').value, showPages = $('#r-pages').checked, showNotes = $('#r-notes').checked, showFmt = $('#r-fmt').checked;
     let html = '', lastCtx = -1;
     for (let i = from; i < to; i++) {
       if (!showNotes && (kinds[i] === 'n' || kinds[i] === 'v')) continue;
@@ -64,7 +58,7 @@
         lastCtx = c;
         if (meta.ctx[c]) html += '<div class="ctx-bar">' + C.esc(meta.ctx[c]) + '</div>';
       }
-      html += segHTML(i, script, showPages);
+      html += segHTML(i, script, showPages, showFmt);
     }
     $('#r-body').innerHTML = html;
     $('#r-prev').hidden = from <= 0;
@@ -92,7 +86,7 @@
   $('#r-next').addEventListener('click', () => { to = Math.min(lines.length, to + CHUNK); render(false); });
   $('#r-script').value = C.getScript();
   $('#r-script').addEventListener('change', () => C.setScript($('#r-script').value));
-  ['#r-script', '#r-pages', '#r-notes'].forEach(s => $(s).addEventListener('change', () => render(false)));
+  ['#r-script', '#r-pages', '#r-notes', '#r-fmt'].forEach(s => $(s).addEventListener('change', () => render(false)));
 
   $('#goto').addEventListener('submit', e => {
     e.preventDefault();
