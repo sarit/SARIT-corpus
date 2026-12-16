@@ -51,7 +51,7 @@
     if (h.kind === 'v') parts.push('(variant reading)');
     let s = parts.join(', ') + '.';
     if (t.source && t.source.length) s += ' Source: ' + t.source[0].replace(/\.$/, '') + '.';
-    s += ' ' + (t.coll === 'GRETIL' ? 'GRETIL TEI e-text' : 'SARIT e-text') + ', ' + (t.repo ? t.repo + ' ' : '') + t.file + ', line ' + h.line + ', ' + xmlUrl(t, h.line) + ' (accessed ' + today + ').';
+    s += ' ' + (t.coll === 'GRETIL' ? 'GRETIL TEI e-text' : t.coll === 'Dharma' ? 'TEI e-text from the Resource Library for Dharmaśāstra Studies (Univ. of Texas at Austin)' : 'SARIT e-text') + ', ' + (t.repo ? t.repo + ' ' : '') + t.file + ', line ' + h.line + ', ' + xmlUrl(t, h.line) + ' (accessed ' + today + ').';
     return s;
   }
 

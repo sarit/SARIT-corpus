@@ -42,6 +42,10 @@ DIVS = {'div', 'div1', 'div2', 'div3', 'div4', 'div5', 'div6', 'div7'}
 CHOICE_PREF = ['corr', 'reg', 'expan', 'lem', 'sic', 'orig', 'abbr', 'seg']
 # div types that are not normally part of a citation number
 DIV_TYPES_NOT_CITED = {'upaparva', 'upaparvan', 'subparva', 'section-group', 'group'}
+# collections kept in sub-folders of the SARIT repository: (folder, collection name)
+SUBFOLDER_COLLECTIONS = [('OlivelleDharmaCorpus', 'Dharma')]
+# order of the collections in the catalogue
+COLL_ORDER = ['SARIT'] + [c for _, c in SUBFOLDER_COLLECTIONS] + ['GRETIL']
 
 
 def local(tag):
@@ -555,6 +559,10 @@ def main():
     os.makedirs(os.path.join(a.out, 'm'), exist_ok=True)
     # (path, root of the repository it lives in, collection, GitHub repo, branch)
     files = [(f, repo, 'SARIT', a.repo_name, a.branch) for f in sorted(glob.glob(os.path.join(repo, '*.xml')))]
+    # other collections kept in sub-folders of the SARIT repository: (folder, collection name)
+    for folder, coll in SUBFOLDER_COLLECTIONS:
+        files += [(f, repo, coll, a.repo_name, a.branch)
+                  for f in sorted(glob.glob(os.path.join(repo, folder, '*.xml')))]
     if a.gretil:
         groot = os.path.abspath(a.gretil)
         gfiles = sorted(f for f in glob.glob(os.path.join(groot, '**', '*.xml'), recursive=True)
@@ -563,8 +571,7 @@ def main():
     else:
         files += [(f, repo, 'GRETIL', a.repo_name, a.branch)
                   for f in sorted(glob.glob(os.path.join(repo, 'GRETIL-corpustei', '*.xml')))]
-    print('SARIT files:', sum(1 for x in files if x[2] == 'SARIT'),
-          ' GRETIL files:', sum(1 for x in files if x[2] == 'GRETIL'), file=sys.stderr)
+    print('  '.join('%s files: %d' % (c, sum(1 for x in files if x[2] == c)) for c in COLL_ORDER), file=sys.stderr)
     skipnames = set(cfgall.get('_skipFiles', ['saritcorpus.xml', '00-sarit-tei-header-template.xml']))
     cat, slugs = [], set()
     for f, froot, coll, ghrepo, ghbranch in files:
@@ -635,7 +642,7 @@ def main():
         with open(os.path.join(a.out, 'm', slug + '.json'), 'w', encoding='utf-8') as fh:
             json.dump({'id': slug, 'ctx': ctx, 'segs': meta_segs}, fh, ensure_ascii=False, separators=(',', ':'))
         print('%-60s %7d segs %9d chars %s' % (rel[:60], len(segs), rec['chars'], rec['script']), file=sys.stderr)
-    cat.sort(key=lambda r: (r['coll'] != 'SARIT', unicodedata.normalize('NFD', r['title']).lower()))
+    cat.sort(key=lambda r: (COLL_ORDER.index(r['coll']), unicodedata.normalize('NFD', r['title']).lower()))
     with open(os.path.join(a.out, 'catalogue.json'), 'w', encoding='utf-8') as fh:
         json.dump(cat, fh, ensure_ascii=False, separators=(',', ':'))
     print('texts:', len(cat), 'chars:', sum(r['chars'] for r in cat), file=sys.stderr)

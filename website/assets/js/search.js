@@ -257,7 +257,7 @@
 
   function textsInScope(st) {
     if (st.coll === 'sel') return CAT.list.filter(t => selected.has(t.id));
-    if (st.coll === 'SARIT' || st.coll === 'GRETIL') return CAT.list.filter(t => t.coll === st.coll);
+    if (st.coll && st.coll !== 'all') return CAT.list.filter(t => t.coll === st.coll);
     return CAT.list.slice();
   }
 
@@ -364,7 +364,7 @@
       '</article>';
   }
 
-  // Texts are listed in catalogue order (SARIT, then GRETIL, each by title) or by number of
+  // Texts are listed in catalogue order (SARIT, Dharma, GRETIL, each by title) or by number of
   // matching passages; passages within a text are always in the order of the text.
   function sortedGroups() {
     const g = Array.from(run.results.values()).filter(r => !r.error).map(r => ({ r, t: CAT.byId.get(r.text) }));
