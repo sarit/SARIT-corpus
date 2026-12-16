@@ -92,19 +92,62 @@
     return s => s;
   }
 
-  // Render text (with optional highlight ranges) in the chosen script.
-  function renderText(text, hls, script) {
-    hls = hls || [];
-    const pieces = [];
-    let p = 0;
-    for (const [a, b] of hls) { pieces.push([text.slice(p, a), false]); pieces.push([text.slice(a, b), true]); p = b; }
-    pieces.push([text.slice(p), false]);
+  // ---------------- formatting of the source ----------------
+  // A formatting value is a list of codes: b, i, u, s (bold, italic, underlined, struck out),
+  // a colour name or #rrggbb, and bg#rrggbb for a background colour.
+  function fmtAttr(f) {
+    const cls = [];
+    let style = '';
+    for (const k of f.split(' ')) {
+      if (/^#[0-9a-f]{6}$/.test(k)) style += 'color:' + k + ';';
+      else if (/^bg#[0-9a-f]{6}$/.test(k)) style += 'background-color:' + k.slice(2) + ';';
+      else if (/^[a-z]+$/.test(k)) cls.push('f-' + k);
+    }
+    return (cls.length ? ' class="' + cls.join(' ') + '"' : '') + (style ? ' style="' + style + '"' : '');
+  }
+
+  // Move the ends of formatting spans that fall inside a word to the end of that word.
+  // Needed before roman text is converted to Devanagari piece by piece: a word cut in
+  // two would be converted wrongly.
+  const LETTER = /[\p{L}\p{M}]/u;
+  function snapToWords(text, fmt) {
+    const snap = x => { while (x > 0 && x < text.length && LETTER.test(text[x - 1]) && LETTER.test(text[x])) x++; return x; };
+    const out = [];
+    let prev = 0;
+    for (const [a, b, f] of fmt) {
+      const s = Math.max(snap(a), prev), e = snap(b);
+      if (s < e) { out.push([s, e, f]); prev = e; }
+    }
+    return out;
+  }
+
+  // Render a passage in the chosen script, with optional search highlights (hls: [start, end]),
+  // formatting spans (fmt: [start, end, formatting]) and pieces of HTML to insert at given
+  // positions (inserts: [position, html]). All three lists are in order of position.
+  function renderText(text, hls, script, fmt, inserts) {
+    hls = hls || []; fmt = fmt || []; inserts = inserts || [];
     const conv = converter(text, script);
-    return pieces.map(([s, m]) => {
-      if (!s) return '';
-      const h = esc(conv(s)).replace(/\u2028/g, '\n');
-      return m ? '<mark>' + h + '</mark>' : h;
-    }).join('');
+    if (fmt.length && script === 'deva' && !T.hasDeva(text) && !looksEnglish(text)) fmt = snapToWords(text, fmt);
+    const cuts = new Set([0, text.length]);
+    for (const h of hls) { cuts.add(h[0]); cuts.add(h[1]); }
+    for (const f of fmt) { cuts.add(f[0]); cuts.add(f[1]); }
+    for (const x of inserts) cuts.add(x[0]);
+    const pts = Array.from(cuts).filter(x => x >= 0 && x <= text.length).sort((x, y) => x - y);
+    let out = '', hi = 0, fi = 0, ii = 0;
+    for (let k = 0; k < pts.length; k++) {
+      const a = pts[k];
+      while (ii < inserts.length && inserts[ii][0] <= a) out += inserts[ii++][1];
+      if (k === pts.length - 1) break;
+      while (hi < hls.length && hls[hi][1] <= a) hi++;
+      while (fi < fmt.length && fmt[fi][1] <= a) fi++;
+      const marked = hi < hls.length && hls[hi][0] <= a;
+      const f = fi < fmt.length && fmt[fi][0] <= a ? fmt[fi][2] : '';
+      let h = esc(conv(text.slice(a, pts[k + 1]))).replace(/\u2028/g, '\n');
+      if (f) h = '<span' + fmtAttr(f) + '>' + h + '</span>';
+      out += marked ? '<mark>' + h + '</mark>' : h;
+    }
+    while (ii < inserts.length) out += inserts[ii++][1];
+    return out;
   }
 
   function scriptClass(text, script) {

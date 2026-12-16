@@ -34,6 +34,10 @@
   /* Functional colours kept from the earlier design: yellow highlighter
      for search hits, a pale yellow for the passage a link jumps to,
      blue / green for the SARIT / GRETIL badges, red for errors. */
+  /* Colours of the source documents (UT Dharmaśāstra texts): red = names of
+     authors and texts, blue = citations, where the source says so. */
+  --f-red: #B3261E; --f-darkred: #7A1410; --f-blue: #1F5FBF; --f-darkblue: #1B2A6B;
+  --f-green: #1E7A3C; --f-purple: #6B2FA0; --f-cyan: #0B7C8C;
   --mark: #f6d76b;
   --mark-ink: #16202E;
   --target: #f8ecc4;
@@ -63,6 +67,8 @@
     --accent: #F0C77A; --paper: #0F1626; --card: #18213A; --rule: #2E3850;
     --tint: #222C45; --shadow: rgba(0, 0, 0, 0.35);
     --target: #3B3420; --sarit: #8fb5dc; --gretil: #a9c77a; --error: #ff8a80;
+    --f-red: #FF8A80; --f-darkred: #E57368; --f-blue: #8FB4E8; --f-darkblue: #A9B8F0;
+    --f-green: #8FD3A0; --f-purple: #CFA6F0; --f-cyan: #7FD6E2;
   }
 }
 :root[data-theme="dark"] {
@@ -70,6 +76,8 @@
   --accent: #F0C77A; --paper: #0F1626; --card: #18213A; --rule: #2E3850;
   --tint: #222C45; --shadow: rgba(0, 0, 0, 0.35);
   --target: #3B3420; --sarit: #8fb5dc; --gretil: #a9c77a; --error: #ff8a80;
+  --f-red: #FF8A80; --f-darkred: #E57368; --f-blue: #8FB4E8; --f-darkblue: #A9B8F0;
+  --f-green: #8FD3A0; --f-purple: #CFA6F0; --f-cyan: #7FD6E2;
 }
 
 * { box-sizing: border-box; }
@@ -322,6 +330,13 @@ label.disabled { opacity: .45; }
 .snip.latn { font-family: var(--text); font-size: 1.125rem; }
 .snip.deva, .deva .stext { font-family: var(--deva); font-size: 1.15rem; line-height: 1.75; }
 mark { background: var(--mark); color: var(--mark-ink); border-radius: 2px; padding: 0 1px; }
+/* formatting kept from the source documents */
+.f-b { font-weight: 700; } .f-i { font-style: italic; } .f-u { text-decoration: underline; } .f-s { text-decoration: line-through; }
+.f-u.f-s { text-decoration: underline line-through; }
+.f-red { color: var(--f-red); } .f-darkred { color: var(--f-darkred); } .f-blue { color: var(--f-blue); }
+.f-darkblue { color: var(--f-darkblue); } .f-green { color: var(--f-green); } .f-purple { color: var(--f-purple); }
+.f-cyan { color: var(--f-cyan); }
+mark [class^="f-"] { color: inherit; }
 .more { padding: 10px 18px; margin: 0; border-top: 1px solid var(--rule); font-size: .9em; }
 .nohits { color: var(--muted); }
 

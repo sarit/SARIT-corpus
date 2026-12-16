@@ -130,6 +130,23 @@ chosen on the search page.
 The search address in your browser's location bar records the query and all
 options, so it can be bookmarked or cited.
 
+## Colours and bold in the Dharma texts
+
+The texts of the Dharma collection keep the formatting of their source
+documents, and the search results and the reader show it. Where a source
+document states its conventions, they are usually these:
+
+* **bold**: the root text (*mūla*) in a commentary;
+* <span class="f-red">red</span>: names of authors and texts;
+* <span class="f-blue">blue</span>: citations;
+* underlining: *pūrvapakṣa* and *uttarapakṣa*;
+* italics: introductory comments.
+
+Not every text follows these conventions, and some use other colours for their
+own purposes; the preliminary pages of each text explain its usage. In the
+reader the formatting can be switched off with **colours & bold**. Citations
+copied with **cite** and downloaded results are plain text.
+
 ## Speed
 
 The first search over the whole corpus (about 240 million characters) downloads

@@ -192,9 +192,11 @@ function buildHit(id, si, ranges, raw, meta, opts, ctxChars) {
   }
   const snippet = text.slice(from, to);
   const hls = hl.filter(h => h[0] >= from && h[1] <= to).map(h => [h[0] - from, h[1] - from]);
+  // formatting of the source (bold, colours), cut to the snippet
+  const fmt = (mseg[5] || []).filter(f => f[1] > from && f[0] < to).map(f => [Math.max(f[0], from) - from, Math.min(f[1], to) - from, f[2]]);
   return {
     text: id, seg: si, kind: raw.kinds[si], ref, loc, ctx: meta.ctx[mseg[0]] || '', line: mseg[3],
-    segRef: mseg[1] || '', snippet, hls, pre: from > 0, post: to < text.length, n: ranges.length
+    segRef: mseg[1] || '', snippet, hls, fmt, pre: from > 0, post: to < text.length, n: ranges.length
   };
 }
 

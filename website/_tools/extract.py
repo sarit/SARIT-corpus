@@ -40,6 +40,33 @@ SKIP = {'teiHeader', 'figDesc', 'fw', 'del', 'witDetail', 'interpGrp', 'spanGrp'
         'linkGrp', 'facsimile', 'ptr', 'graphic', 'certainty', 'respons', 'index'}
 DIVS = {'div', 'div1', 'div2', 'div3', 'div4', 'div5', 'div6', 'div7'}
 CHOICE_PREF = ['corr', 'reg', 'expan', 'lem', 'sic', 'orig', 'abbr', 'seg']
+# Formatting of the source kept in @rend (bold, italic, underline, colours). It is recorded
+# for the collections in sub-folders, whose files encode the colour-coding of their sources.
+FMT_STYLE = {'bold': 'b', 'italic': 'i', 'underline': 'u', 'strikethrough': 's'}
+FMT_COLOUR = {'red', 'blue', 'darkblue', 'darkred', 'green', 'purple', 'cyan'}
+FMT = ['']     # the formatting in force while a text is being walked
+
+
+def fmt_merge(cur, rend):
+    """Combine the formatting in force with a @rend value; an inner colour replaces an outer one."""
+    styles = [k for k in cur.split() if k in 'bius']
+    colour = next((k for k in cur.split() if k not in 'bius' and not k.startswith('bg')), '')
+    bg = next((k for k in cur.split() if k.startswith('bg')), '')
+    for tok in rend.split():
+        if tok in FMT_STYLE:
+            if FMT_STYLE[tok] not in styles:
+                styles.append(FMT_STYLE[tok])
+        elif tok in FMT_COLOUR:
+            colour = tok
+        else:
+            m = re.fullmatch(r'(color|background)\(([0-9a-fA-F]{6})\)', tok)
+            if m and m.group(1) == 'background':
+                bg = 'bg#' + m.group(2).lower()
+            elif m and min(int(m.group(2)[i:i + 2], 16) for i in (0, 2, 4)) < 0xc0:
+                colour = '#' + m.group(2).lower()      # near-white text colours are dropped
+    return ' '.join(sorted(styles, key='bius'.index) + [x for x in (colour, bg) if x])
+
+
 # div types that are not normally part of a citation number
 DIV_TYPES_NOT_CITED = {'upaparva', 'upaparvan', 'subparva', 'section-group', 'group'}
 # collections kept in sub-folders of the SARIT repository: (folder, collection name)
@@ -172,11 +199,12 @@ def header_meta(root):
 # segment extraction
 # --------------------------------------------------------------------------
 class Seg:
-    __slots__ = ('ctx', 'ref', 'loc', 'line', 'kind', 'buf', 'n', 'marks', 'order')
+    __slots__ = ('ctx', 'ref', 'loc', 'line', 'kind', 'buf', 'n', 'marks', 'order', 'spans')
 
     def __init__(self, ctx, ref, loc, line, kind, order):
         self.ctx, self.ref, self.loc, self.line, self.kind = ctx, ref or '', loc, line, kind
         self.buf, self.n, self.marks, self.order = [], 0, [], order
+        self.spans = []             # [start, end, formatting]
 
     def last(self):
         return self.buf[-1][-1] if self.buf else ''
@@ -190,6 +218,11 @@ class Seg:
                 s = s[1:]
         if s:
             self.buf.append(s)
+            if FMT[0] and not raw:
+                if self.spans and self.spans[-1][1] == self.n and self.spans[-1][2] == FMT[0]:
+                    self.spans[-1][1] = self.n + len(s)
+                else:
+                    self.spans.append([self.n, self.n + len(s), FMT[0]])
             self.n += len(s)
 
     def rstrip(self):
@@ -212,8 +245,10 @@ class Seg:
 
 
 class Extractor:
-    def __init__(self, root, cfg):
+    def __init__(self, root, cfg, fmt=False):
         self.cfg = cfg
+        self.usefmt = fmt
+        FMT[0] = ''
         self.root = root
         self.ctxs = OrderedDict()
         self.divstack = []          # [(label, n, type)]
@@ -299,6 +334,28 @@ class Extractor:
         self.stack.append(seg)
 
     def walk(self, el):
+        # formatting: an element with @rend sets the formatting of its content (not of the
+        # text that follows it); notes and variant readings start without formatting
+        if self.usefmt and isinstance(el.tag, str):
+            new = None
+            if local(el.tag) in ('note', 'rdg'):
+                new = fmt_merge('', el.get('rend') or '')
+            elif el.get('rend'):
+                new = fmt_merge(FMT[0], el.get('rend'))
+            if new is not None and new != FMT[0]:
+                prev, tail = FMT[0], el.tail
+                el.tail = None
+                FMT[0] = new
+                try:
+                    self.walk_el(el)
+                finally:
+                    FMT[0] = prev
+                    el.tail = tail
+                self.emit(tail)
+                return
+        self.walk_el(el)
+
+    def walk_el(self, el):
         tag = el.tag
         if not isinstance(tag, str):
             self.emit(el.tail)
@@ -515,9 +572,12 @@ class Extractor:
                     continue
                 lastv[m[1]] = m[2]
                 cleaned.append(m)
+            spans = [[a, min(b, len(txt)), f] for a, b, f in s.spans if a < min(b, len(txt))]
             rec = [s.ctx, s.ref, s.loc, s.line, s.kind, txt]
-            if cleaned:
+            if cleaned or spans:
                 rec.append(cleaned)
+            if spans:
+                rec.append(spans)
             out.append(rec)
         return out
 
@@ -599,7 +659,7 @@ def main():
             continue
         cfg = cfgall.get(base, {})
         meta = header_meta(root)
-        x = Extractor(root, cfg)
+        x = Extractor(root, cfg, fmt=coll in [c for _, c in SUBFOLDER_COLLECTIONS])
         try:
             segs = x.run()
         except RecursionError:
@@ -638,7 +698,8 @@ def main():
             for sg in segs:
                 fh.write((sg[4] or '.') + sg[5].replace('\n', ' ').replace('\r', ' ') + '\n')
         # m/<slug>.json : citation data, parallel to the lines of the .txt file
-        meta_segs = [[sg[0], sg[1], sg[2], sg[3]] + ([sg[6]] if len(sg) > 6 else []) for sg in segs]
+        # each entry: context, reference, edition page.line, XML line [, marks [, formatting spans]]
+        meta_segs = [[sg[0], sg[1], sg[2], sg[3]] + sg[6:8] for sg in segs]
         with open(os.path.join(a.out, 'm', slug + '.json'), 'w', encoding='utf-8') as fh:
             json.dump({'id': slug, 'ctx': ctx, 'segs': meta_segs}, fh, ensure_ascii=False, separators=(',', ':'))
         print('%-60s %7d segs %9d chars %s' % (rel[:60], len(segs), rec['chars'], rec['script']), file=sys.stderr)
