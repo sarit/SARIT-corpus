@@ -7,6 +7,10 @@ slug: about
 
 # About
 
+What distinguishes this collection of Indic etexts is a special effort to create not just transcriptions or OCR'ed books, but actual Digital Editions.  The idea is that these etexts can be cited like other scholarly resources such as articles and books.  The source of each etext is clearly identified with full bibliographical information.  Their copyright and licensing terms are clearly stated (normally CC BY-SA).  The history of each electronic file is recorded in a series of notes ("revisionDesc") allowing you to see explicitly what changes, edits or modifications have been applied to the file, by whom, and when.  The files are stored under the [Git](https://en.wikipedia.org/wiki/Git) system which means that every single change to a file, down to the byte level, is recorded in the file's history.  If you take a file and improve it, you can submit your updates to the archive and they can be documented and merged.  If something goes wrong, a file can be rolled back to any previous version.
+
+In short, the goal here is to create reliable, citeable, electronic editions that can support your scholarship in a legal, transparent, and trustworthy manner.
+
 ## SARIT
 
 SARIT (Search and Retrieval of Indic Texts) is a collection of electronic texts
@@ -55,7 +59,7 @@ taken from. For many years GRETIL offered its texts as plain-text and HTML
 files; the TEI versions searched on this site are kept in the
 [GRETIL-corpus](https://github.com/wujastyk/GRETIL-corpus) repository. They were created by Maximilian Mehner and colleagues 
 as part of a major restructuring of the repository from 
-2016 (see [https://doi.org/10.5281/zenodo.17971727](https://doi.org/10.5281/zenodo.17971727)) .
+2016 (see [https://doi.org/10.5281/zenodo.17971727](https://doi.org/10.5281/zenodo.17971727)) .  
 
 ## Dharmaśāstra
 
